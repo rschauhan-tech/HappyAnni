@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4 Years of Excellence - Prabhav Meerutiya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #fbbf24, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+
+        .name-highlight {
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .float {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .milestone-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            color: #000;
+            font-weight: 800;
+            display: inline-block;
+            box-shadow: 0 10px 20px -5px rgba(217, 119, 6, 0.4);
+        }
+
+        .badge-pulse {
+            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(251, 191, 36, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="relative w-full max-w-2xl z-10">
+        <!-- Background Decorations -->
+        <div class="absolute -top-20 -left-20 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl"></div>
+
+        <div class="glass rounded-[2.5rem] p-8 md:p-12 text-center shadow-2xl relative overflow-hidden">
+            
+            <!-- Milestone Badge -->
+            <div class="mb-6">
+                <span class="milestone-badge text-sm uppercase tracking-tighter">
+                    4 Years of Excellence
+                </span>
+            </div>
+
+            <!-- Icon/Badge Section -->
+            <div class="mb-8 relative flex justify-center">
+                <div class="w-24 h-24 bg-amber-400 rounded-full flex items-center justify-center badge-pulse float">
+                    <span class="text-3xl font-black text-slate-900">4</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <p class="text-amber-400 font-semibold tracking-widest uppercase text-sm mb-4">Significant Milestone</p>
+            
+            <h1 class="title-font text-5xl md:text-6xl text-white mb-6 leading-tight">
+                Happy Work <br>
+                <span class="gradient-text">Anniversary</span>
+            </h1>
+
+            <div class="h-px w-24 bg-gradient-to-right from-transparent via-amber-400 to-transparent mx-auto mb-8"></div>
+
+            <h2 class="text-3xl md:text-4xl text-slate-200 mb-6">
+                Prabhav <span class="name-highlight">MEERUTIYA</span>
+            </h2>
+
+            <p class="text-slate-400 text-lg leading-relaxed mb-10 max-w-md mx-auto">
+                4 remarkable years completed! Thank you for your unwavering dedication, leadership, and the positive energy you bring to the workspace every single day.
+            </p>
+
+            <!-- Interaction Button -->
+            <button id="celebrate-btn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-amber-400/20">
+                Celebrate 4 Years! 🎊
+            </button>
+            
+            <div id="message-box" class="mt-6 text-amber-200 font-medium opacity-0 transition-opacity duration-500">
+                To many more years of success together!
+            </div>
+        </div>
+        
+        <p class="mt-8 text-slate-500 text-center text-sm">
+            Honoring 4 Years of Dedication &bull; 2026
+        </p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        const celebrateBtn = document.getElementById('celebrate-btn');
+        const messageBox = document.getElementById('message-box');
+
+        let particles = [];
+        const colors = ['#fbbf24', '#f59e0b', '#3b82f6', '#60a5fa', '#ffffff'];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 10;
+                this.size = Math.random() * 8 + 4;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * -15 - 10;
+                this.gravity = 0.25;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+            }
+
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 120; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].y > canvas.height + 20) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        celebrateBtn.addEventListener('click', () => {
+            createConfetti();
+            messageBox.style.opacity = '1';
+            celebrateBtn.innerText = "Huge Milestone! ✨";
+            
+            // Multiple bursts
+            setTimeout(createConfetti, 300);
+            setTimeout(createConfetti, 600);
+            setTimeout(createConfetti, 900);
+        });
+
+        // Initial launch
+        window.onload = () => {
+            animate();
+            setTimeout(createConfetti, 800);
+        };
+    </script>
+</body>
+</html>
