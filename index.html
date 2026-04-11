@@ -2,229 +2,524 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4 Years of Excellence - Prabhav Meerutiya</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dream11 Daily Tracker | Private Group</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #0f172a;
-            overflow-x: hidden;
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary-purple: #7c3aed;
+            --bg-dark: #09090b;
+            --card-dark: #18181b;
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top right, #1e1b4b, #09090b, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
             margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .glass-card { 
+            background: var(--card-dark); 
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
         
-        .title-font {
-            font-family: 'Playfair Display', serif;
+        .active-tab-btn {
+            background-color: var(--primary-purple) !important;
+            color: white !important;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
         }
 
-        .glass {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .tab-content { display: none; }
+        .active-content { display: block; animation: fadeIn 0.4s ease-out forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .gradient-text {
-            background: linear-gradient(to right, #fbbf24, #f59e0b, #fbbf24);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-size: 200% auto;
-            animation: shine 3s linear infinite;
-        }
+        .podium-1 { height: 140px; background: linear-gradient(to top, rgba(124, 58, 237, 0.3), transparent); border-top: 2px solid var(--primary-purple); }
+        .podium-2 { height: 100px; background: linear-gradient(to top, rgba(148, 163, 184, 0.1), transparent); border-top: 2px solid #475569; }
+        .podium-3 { height: 75px; background: linear-gradient(to top, rgba(154, 52, 18, 0.1), transparent); border-top: 2px solid #9a3412; }
 
-        .name-highlight {
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        .loader {
+            border: 2px solid #27272a;
+            border-top: 2px solid var(--primary-purple);
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
         }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        @keyframes shine {
-            to { background-position: 200% center; }
-        }
-
-        .float {
-            animation: floating 3s ease-in-out infinite;
-        }
-
-        @keyframes floating {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-15px); }
-            100% { transform: translateY(0px); }
-        }
-
-        #confetti-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 50;
-        }
-
-        .milestone-badge {
-            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-            padding: 0.5rem 1.5rem;
-            border-radius: 9999px;
-            color: #000;
-            font-weight: 800;
-            display: inline-block;
-            box-shadow: 0 10px 20px -5px rgba(217, 119, 6, 0.4);
-        }
-
-        .badge-pulse {
-            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(251, 191, 36, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
+<body class="pb-24">
 
-    <canvas id="confetti-canvas"></canvas>
-
-    <div class="relative w-full max-w-2xl z-10">
-        <!-- Background Decorations -->
-        <div class="absolute -top-20 -left-20 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl"></div>
-
-        <div class="glass rounded-[2.5rem] p-8 md:p-12 text-center shadow-2xl relative overflow-hidden">
-            
-            <!-- Milestone Badge -->
-            <div class="mb-6">
-                <span class="milestone-badge text-sm uppercase tracking-tighter">
-                    4 Years of Excellence
-                </span>
+    <!-- NAVIGATION BAR -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-black/80 backdrop-blur-xl h-16">
+        <div class="max-w-5xl mx-auto px-4 h-full flex items-center justify-between w-full">
+            <div class="flex items-center shrink-0">
+                <h1 class="font-extrabold text-sm sm:text-xl tracking-tighter text-white uppercase italic">D11 Tracker</h1>
             </div>
 
-            <!-- Icon/Badge Section -->
-            <div class="mb-8 relative flex justify-center">
-                <div class="w-24 h-24 bg-amber-400 rounded-full flex items-center justify-center badge-pulse float">
-                    <span class="text-3xl font-black text-slate-900">4</span>
+            <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-2xl border border-white/5 mx-2">
+                <button id="nav-history" onclick="window.switchTab('history')" class="active-tab-btn px-3 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap">DASHBOARD</button>
+                <button id="nav-leaderboard" onclick="window.switchTab('leaderboard')" class="px-3 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-all text-zinc-400 hover:text-white whitespace-nowrap">RANKINGS</button>
+            </div>
+
+            <div class="flex shrink-0">
+                <button id="add-btn-main" onclick="window.handleNewEntryRequest()" class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-800 border border-white/5 hover:bg-zinc-700 transition-all active:scale-90 shadow-lg">
+                    <i data-lucide="plus" class="w-5 h-5 text-purple-400"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-24">
+        <div id="tab-history" class="tab-content active-content">
+            <section class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <h2 class="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-500">Today's Live Fixtures</h2>
+                    </div>
+                </div>
+                <div id="live-fixtures-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-white">
+                    <div class="glass-card p-6 rounded-[2rem] h-32 flex items-center justify-center text-zinc-600 italic text-sm">
+                        Fetching live data...
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-extrabold tracking-tight text-white">Recent Results</h2>
+                    <div id="count-badge" class="bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full text-[10px] font-black border border-purple-500/20 uppercase">Syncing...</div>
+                </div>
+                <div id="history-list" class="space-y-6 text-white"></div>
+            </section>
+        </div>
+
+        <div id="tab-leaderboard" class="tab-content">
+            <header class="mb-10 text-center">
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2 text-white italic uppercase">The Hall of Fame</h2>
+                <p class="text-zinc-500 text-[10px] font-medium uppercase tracking-widest italic">Global Performance Rankings</p>
+            </header>
+
+            <div id="podium-container" class="flex items-end justify-center gap-2 sm:gap-6 mb-12 max-w-lg mx-auto text-white">
+                <div class="flex-1 text-center">
+                    <div id="podium-2-user" class="mb-4 space-y-2 opacity-0 transition-all duration-500">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-lg sm:text-xl font-bold border-2 border-slate-600/30 text-white uppercase italic">?</div>
+                        <p class="font-bold text-[10px] sm:text-xs truncate uppercase tracking-tighter text-zinc-400">Runner Up</p>
+                    </div>
+                    <div class="podium-2 rounded-t-[2rem] flex items-center justify-center">
+                        <span class="text-2xl font-black text-slate-700">2</span>
+                    </div>
+                </div>
+                <div class="flex-1 text-center">
+                    <div id="podium-1-user" class="mb-4 space-y-2 opacity-0 transition-all duration-500">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-600 mx-auto flex items-center justify-center text-2xl sm:text-3xl font-black ring-4 ring-purple-600/20 shadow-2xl text-white uppercase italic">?</div>
+                        <p class="font-black text-[10px] sm:text-sm truncate uppercase tracking-tighter text-purple-400 italic">The King</p>
+                    </div>
+                    <div class="podium-1 rounded-t-[2rem] flex items-center justify-center">
+                        <span class="text-4xl font-black text-purple-700">1</span>
+                    </div>
+                </div>
+                <div class="flex-1 text-center">
+                    <div id="podium-3-user" class="mb-4 space-y-2 opacity-0 transition-all duration-500">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-base sm:text-lg font-bold border-2 border-orange-900/30 text-white uppercase italic">?</div>
+                        <p class="font-bold text-[10px] truncate uppercase tracking-tighter text-zinc-500">Third</p>
+                    </div>
+                    <div class="podium-3 rounded-t-[2rem] flex items-center justify-center">
+                        <span class="text-xl font-black text-orange-900">3</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Content -->
-            <p class="text-amber-400 font-semibold tracking-widest uppercase text-sm mb-4">Significant Milestone</p>
-            
-            <h1 class="title-font text-5xl md:text-6xl text-white mb-6 leading-tight">
-                Happy Work <br>
-                <span class="gradient-text">Anniversary</span>
-            </h1>
-
-            <div class="h-px w-24 bg-gradient-to-right from-transparent via-amber-400 to-transparent mx-auto mb-8"></div>
-
-            <h2 class="text-3xl md:text-4xl text-slate-200 mb-6">
-                Prabhav <span class="name-highlight">MEERUTIYA</span>
-            </h2>
-
-            <p class="text-slate-400 text-lg leading-relaxed mb-10 max-w-md mx-auto">
-                4 remarkable years completed! Thank you for your unwavering dedication, leadership, and the positive energy you bring to the workspace every single day.
-            </p>
-
-            <!-- Interaction Button -->
-            <button id="celebrate-btn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-amber-400/20">
-                Celebrate 4 Years! 🎊
-            </button>
-            
-            <div id="message-box" class="mt-6 text-amber-200 font-medium opacity-0 transition-opacity duration-500">
-                To many more years of success together!
+            <div class="glass-card rounded-[2.5rem] overflow-hidden">
+                <table class="w-full text-left border-collapse text-white">
+                    <thead>
+                        <tr class="bg-white/5 text-[9px] font-black uppercase tracking-[0.2em] text-zinc-500">
+                            <th class="px-4 sm:px-6 py-4"># RANK</th>
+                            <th class="px-4 sm:px-6 py-4">PLAYER</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">SCORE</th>
+                            <th class="px-4 sm:px-6 py-4 text-center">GAMES</th>
+                            <th class="px-4 sm:px-6 py-4 text-right">CASH</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-table" class="divide-y divide-white/5"></tbody>
+                </table>
             </div>
         </div>
-        
-        <p class="mt-8 text-slate-500 text-center text-sm">
-            Honoring 4 Years of Dedication &bull; 2026
-        </p>
+    </main>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="bg-zinc-950 w-full max-w-xl rounded-[3rem] border border-white/5 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <header class="p-6 sm:p-8 border-b border-white/5 flex justify-between items-center text-white">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="shield-check" class="text-purple-500 w-6 h-6"></i>
+                    <h3 id="admin-title" class="text-xl font-black italic uppercase tracking-tight">Declare Reward</h3>
+                </div>
+                <button onclick="window.closeAdmin()" class="p-2 rounded-full hover:bg-white/5"><i data-lucide="x"></i></button>
+            </header>
+
+            <div class="p-6 sm:p-8 space-y-8 overflow-y-auto no-scrollbar">
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-purple-400">1. Date & Match</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="date" id="admin-date" class="w-full bg-zinc-900 border border-white/5 p-3 rounded-2xl outline-none text-white" onchange="window.fetchMatchesForDate()">
+                        <div id="admin-match-picker" class="flex flex-wrap gap-2 p-1"></div>
+                    </div>
+                    <input type="text" id="form-match" class="w-full bg-zinc-900 border border-white/5 p-3 rounded-2xl outline-none text-zinc-400 text-sm font-bold" readonly placeholder="Select a match above">
+                </div>
+
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-purple-400">2. Winners</label>
+                    <div class="space-y-3">
+                        <div class="bg-zinc-900 p-4 rounded-3xl border border-white/5 flex items-center gap-4 text-white">
+                            <span>🥇</span>
+                            <input type="text" id="w1-name" placeholder="Rank 1 Name" class="flex-1 bg-transparent outline-none font-bold">
+                            <input type="number" id="w1-prize" value="500" class="w-20 bg-zinc-800 p-2 rounded-xl text-xs font-black text-purple-400 text-center">
+                        </div>
+                        <div class="bg-zinc-900 p-4 rounded-3xl border border-white/5 flex items-center gap-4 text-white">
+                            <span>🥈</span>
+                            <input type="text" id="w2-name" placeholder="Rank 2 Name" class="flex-1 bg-transparent outline-none font-bold">
+                            <input type="number" id="w2-prize" value="250" class="w-20 bg-zinc-800 p-2 rounded-xl text-xs font-black text-zinc-300 text-center">
+                        </div>
+                        <div class="bg-zinc-900 p-4 rounded-3xl border border-white/5 flex items-center gap-4 text-white">
+                            <span>🥉</span>
+                            <input type="text" id="w3-name" placeholder="Rank 3 Name" class="flex-1 bg-transparent outline-none font-bold">
+                            <input type="number" id="w3-prize" value="100" class="w-20 bg-zinc-800 p-2 rounded-xl text-xs font-black text-zinc-300 text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-purple-400">3. Other Participants</label>
+                    <textarea id="admin-losers" rows="2" placeholder="Friend A, Friend B..." class="w-full bg-zinc-900 border border-white/5 p-4 rounded-3xl outline-none text-sm text-white resize-none"></textarea>
+                </div>
+
+                <button id="admin-submit-btn" onclick="window.saveResults()" class="w-full bg-purple-600 py-5 rounded-3xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-purple-500 transition-all text-white">
+                    Save to Cloud
+                </button>
+            </div>
+        </div>
     </div>
 
-    <script>
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        const celebrateBtn = document.getElementById('celebrate-btn');
-        const messageBox = document.getElementById('message-box');
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full bg-zinc-900 border border-purple-500/30 shadow-2xl z-[100] hidden animate-slide-up">
+        <span id="toast-msg" class="text-xs font-black text-white uppercase italic tracking-widest">Done!</span>
+    </div>
 
-        let particles = [];
-        const colors = ['#fbbf24', '#f59e0b', '#3b82f6', '#60a5fa', '#ffffff'];
+    <!-- FIREBASE & CORE LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-        function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        // CONFIG (SAFE ENV CHECK)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "not_set" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dream11-tracker-v1';
+        const apiKey_gemini = ""; 
 
-        window.addEventListener('resize', resize);
-        resize();
+        // STATE (Hoisted to top of module)
+        let entries = [];
+        let editingId = null;
+        let currentUser = null;
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = canvas.height + 10;
-                this.size = Math.random() * 8 + 4;
-                this.speedX = Math.random() * 6 - 3;
-                this.speedY = Math.random() * -15 - 10;
-                this.gravity = 0.25;
-                this.color = colors[Math.floor(Math.random() * colors.length)];
-                this.rotation = Math.random() * 360;
-                this.rotationSpeed = Math.random() * 10 - 5;
-            }
+        // --- CORE FUNCTIONS (ATTACHED TO WINDOW FOR GLOBAL ACCESS) ---
 
-            update() {
-                this.speedY += this.gravity;
-                this.x += this.speedX;
-                this.y += this.speedY;
-                this.rotation += this.rotationSpeed;
-            }
-
-            draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                ctx.rotate(this.rotation * Math.PI / 180);
-                ctx.fillStyle = this.color;
-                ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
-                ctx.restore();
-            }
-        }
-
-        function createConfetti() {
-            for (let i = 0; i < 120; i++) {
-                particles.push(new Particle());
-            }
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-                if (particles[i].y > canvas.height + 20) {
-                    particles.splice(i, 1);
-                    i--;
-                }
-            }
-            requestAnimationFrame(animate);
-        }
-
-        celebrateBtn.addEventListener('click', () => {
-            createConfetti();
-            messageBox.style.opacity = '1';
-            celebrateBtn.innerText = "Huge Milestone! ✨";
-            
-            // Multiple bursts
-            setTimeout(createConfetti, 300);
-            setTimeout(createConfetti, 600);
-            setTimeout(createConfetti, 900);
-        });
-
-        // Initial launch
-        window.onload = () => {
-            animate();
-            setTimeout(createConfetti, 800);
+        window.switchTab = (id) => {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-content'));
+            const target = document.getElementById('tab-' + id);
+            if (target) target.classList.add('active-content');
+            const isH = id === 'history';
+            document.getElementById('nav-history').className = `px-3 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap ${isH ? 'active-tab-btn' : 'text-zinc-400 hover:text-white'}`;
+            document.getElementById('nav-leaderboard').className = `px-3 sm:px-5 py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-all whitespace-nowrap ${!isH ? 'active-tab-btn' : 'text-zinc-400 hover:text-white'}`;
+            if (!isH) animatePodium();
         };
+
+        window.handleNewEntryRequest = () => {
+            openAdmin();
+        };
+
+        window.openAdmin = (editData = null) => { 
+            const modal = document.getElementById('admin-modal');
+            if (editData) {
+                editingId = editData.id;
+                document.getElementById('admin-title').innerText = "Update Cloud Record";
+                document.getElementById('admin-date').value = editData.date;
+                document.getElementById('form-match').value = editData.match;
+                document.getElementById('admin-match-picker').innerHTML = `<button class="bg-purple-600 text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase">${editData.match}</button>`;
+                document.getElementById('w1-name').value = editData.winners[0].name;
+                document.getElementById('w1-prize').value = editData.winners[0].prize;
+                document.getElementById('w2-name').value = editData.winners[1].name;
+                document.getElementById('w2-prize').value = editData.winners[1].prize;
+                document.getElementById('w3-name').value = editData.winners[2].name;
+                document.getElementById('w3-prize').value = editData.winners[2].prize;
+                document.getElementById('admin-losers').value = editData.losers.join(', ');
+            } else {
+                editingId = null;
+                document.getElementById('admin-title').innerText = "Declare Reward";
+                ['w1-name', 'w2-name', 'w3-name', 'admin-losers', 'form-match'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                document.getElementById('admin-date').valueAsDate = new Date();
+                fetchMatchesForDate();
+            }
+            modal.classList.remove('hidden'); 
+        };
+
+        window.closeAdmin = () => document.getElementById('admin-modal').classList.add('hidden');
+
+        window.saveResults = async () => {
+            if (!currentUser) return;
+            const match = document.getElementById('form-match').value;
+            const w1 = document.getElementById('w1-name').value.trim();
+            const date = document.getElementById('admin-date').value;
+            if (!match || !w1) { showToast("Required Info Missing", true); return; }
+
+            const id = editingId || Date.now().toString();
+            const data = {
+                date, match,
+                winners: [
+                    { name: w1, rank: 1, prize: parseInt(document.getElementById('w1-prize').value) || 0 },
+                    { name: document.getElementById('w2-name').value.trim(), rank: 2, prize: parseInt(document.getElementById('w2-prize').value) || 0 },
+                    { name: document.getElementById('w3-name').value.trim(), rank: 3, prize: parseInt(document.getElementById('w3-prize').value) || 0 }
+                ],
+                losers: document.getElementById('admin-losers').value.split(',').map(n => n.trim()).filter(n => n)
+            };
+
+            // RULE 1: STRICT PATH
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', id), data);
+            closeAdmin();
+            showToast("Sync Successful!");
+        };
+
+        window.editEntry = (id) => {
+            const nameCheck = prompt("Admin Name:");
+            if (nameCheck === "Rishabh") {
+                const entry = entries.find(x => x.id === id);
+                if (entry) openAdmin(entry);
+            } else if (nameCheck !== null) {
+                alert("Only Rishabh can make the changes");
+            }
+        };
+
+        window.deleteEntry = async (id) => {
+            const nameCheck = prompt("Admin Name:");
+            if (nameCheck === "Rishabh") {
+                if (confirm("Delete permanently from cloud?")) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'results', id));
+                    showToast("Record Deleted", true);
+                }
+            } else if (nameCheck !== null) {
+                alert("Only Rishabh can make the changes");
+            }
+        };
+
+        window.fetchMatchesForDate = async () => {
+            const picker = document.getElementById('admin-match-picker');
+            const dateInput = document.getElementById('admin-date').value;
+            if (!dateInput) return;
+            picker.innerHTML = '<div class="loader"></div>';
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey_gemini}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: `Find IPL matches for ${dateInput}. Return JSON array 'matches' with strings 'TeamA vs TeamB'.` }] }], tools: [{ "google_search": {} }], generationConfig: { responseMimeType: "application/json" } })
+                });
+                const json = await res.json();
+                const data = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text);
+                picker.innerHTML = '';
+                if (data && data.matches) {
+                    data.matches.forEach(m => {
+                        const btn = document.createElement('button');
+                        btn.className = "px-3 py-1.5 rounded-xl text-[9px] font-black border border-white/10 bg-zinc-900 text-zinc-400 hover:text-white hover:bg-purple-600 transition-all uppercase";
+                        btn.innerText = m;
+                        btn.onclick = () => {
+                            document.querySelectorAll('#admin-match-picker button').forEach(b => b.classList.remove('bg-purple-600', 'text-white'));
+                            btn.classList.add('bg-purple-600', 'text-white');
+                            document.getElementById('form-match').value = m;
+                        };
+                        picker.appendChild(btn);
+                    });
+                } else { picker.innerHTML = '<button onclick="window.promptManualMatch()" class="text-[9px] font-bold text-zinc-500 italic">Manual Entry...</button>'; }
+            } catch (e) { picker.innerHTML = '<p class="text-[9px] text-zinc-500">API Idle.</p>'; }
+        };
+
+        window.promptManualMatch = () => {
+            const m = prompt("Enter Match (e.g. MI vs CSK):");
+            if(m) {
+                document.getElementById('form-match').value = m;
+                document.getElementById('admin-match-picker').innerHTML = `<button class="bg-purple-600 text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase">${m}</button>`;
+            }
+        };
+
+        window.showToast = (m, e=false) => {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = m;
+            t.className = `fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full bg-zinc-900 border border-purple-500/30 shadow-2xl z-[100] text-white font-black italic uppercase text-xs tracking-widest ${e?'border-red-500/50 text-red-400':''}`;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2000);
+        };
+
+        // --- INTERNAL HELPERS ---
+
+        const animatePodium = () => {
+            ['1', '2', '3'].forEach(num => {
+                const el = document.getElementById(`podium-${num}-user`);
+                if(el) { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }
+            });
+        };
+
+        const renderAll = () => {
+            const container = document.getElementById('history-list');
+            const sorted = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (sorted.length === 0) {
+                container.innerHTML = '<p class="text-zinc-600 text-center py-10 italic">No records in the cloud.</p>';
+            } else {
+                container.innerHTML = sorted.map(e => `
+                <div class="glass-card rounded-[2.5rem] overflow-hidden transition-all group border border-white/5">
+                    <div class="flex flex-col sm:flex-row">
+                        <div class="bg-zinc-900 sm:w-28 p-6 flex flex-row sm:flex-col items-center justify-center gap-2 border-r border-white/5">
+                            <span class="text-[9px] font-black uppercase text-zinc-500">${new Date(e.date).toLocaleDateString('en-US',{month:'short'})}</span>
+                            <span class="text-3xl font-black text-white leading-none">${new Date(e.date).getDate()}</span>
+                        </div>
+                        <div class="flex-1 p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-black italic uppercase text-white tracking-tight">${e.match}</h3>
+                                <div class="flex gap-1">
+                                    <button onclick="window.editEntry('${e.id}')" class="text-zinc-600 hover:text-purple-400 p-2"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                                    <button onclick="window.deleteEntry('${e.id}')" class="text-zinc-600 hover:text-red-500 p-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                                ${e.winners.map(w => `
+                                    <div class="bg-zinc-900/50 p-3 rounded-2xl border border-white/5">
+                                        <p class="text-[8px] font-black uppercase text-zinc-600 mb-1">${w.rank==1?'🥇 1st':w.rank==2?'🥈 2nd':'🥉 3rd'}</p>
+                                        <p class="font-black text-xs text-white truncate">${w.name||'---'}</p>
+                                        <p class="text-[9px] font-black text-purple-400 mt-0.5">+$${w.prize||0}</p>
+                                    </div>`).join('')}
+                            </div>
+                            <div class="pt-4 border-t border-white/5 flex flex-wrap gap-2">
+                                ${e.losers.map(l => `<span class="px-2 py-0.5 rounded-full bg-white/5 text-[9px] font-bold text-zinc-500 uppercase">${l}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>`).join('');
+            }
+
+            // Rankings
+            const stats = {};
+            entries.forEach(e => {
+                [...e.winners, ...e.losers.map(n => ({name:n,rank:4,prize:0}))].forEach(p => {
+                    if(!p.name) return;
+                    if(!stats[p.name]) stats[p.name] = { name: p.name, wins: 0, cash: 0, games: 0, score: 0 };
+                    stats[p.name].games += 1;
+                    if(p.rank <= 3) {
+                        stats[p.name].wins += (p.rank === 1 ? 1 : 0);
+                        stats[p.name].cash += p.prize;
+                        stats[p.name].score += (p.rank === 1 ? 10 : p.rank === 2 ? 5 : 2);
+                    } else { stats[p.name].score += 1; }
+                });
+            });
+            const ranking = Object.values(stats).sort((a,b) => b.score - a.score);
+            if(ranking.length > 0) {
+                const up = (n,u) => { 
+                    const el = document.getElementById(`podium-${n}-user`); 
+                    if(el && u){ 
+                        el.children[0].innerText = u.name.charAt(0).toUpperCase(); 
+                        el.children[1].innerText = u.name; 
+                        el.style.opacity = '1';
+                    } else if(el) { el.style.opacity = '0'; }
+                };
+                up('1', ranking[0]); up('2', ranking[1] || null); up('3', ranking[2] || null);
+            }
+            document.getElementById('leaderboard-table').innerHTML = ranking.map((u, i) => `
+                <tr class="hover:bg-white/5 transition-colors text-white">
+                    <td class="px-4 sm:px-6 py-5"><div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs ${i==0?'bg-purple-600/20 text-purple-400 border border-purple-500/30' : 'bg-zinc-900 text-zinc-600'}">${i+1}</div></td>
+                    <td class="px-4 sm:px-6 py-5 font-black uppercase italic text-zinc-200 text-sm tracking-tighter">${u.name}</td>
+                    <td class="px-6 py-5 text-center font-black text-indigo-400">${u.score}</td>
+                    <td class="px-4 sm:px-6 py-5 text-center text-[10px] font-bold text-zinc-600">${u.games} PLAYS</td>
+                    <td class="px-4 sm:px-6 py-5 text-right font-mono font-black text-white">$${u.cash.toLocaleString()}</td>
+                </tr>`).join('');
+
+            document.getElementById('count-badge').innerText = `${entries.length} CLOUD ENTRIES`;
+            lucide.createIcons();
+        };
+
+        const fetchLiveFixtures = async () => {
+            const container = document.getElementById('live-fixtures-container');
+            const query_text = "Find IPL matches scheduled for today April 11, 2026. Return JSON array 'matches': [{ team1, team2, code1, code2, time }].";
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey_gemini}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: query_text }] }], tools: [{ "google_search": {} }], generationConfig: { responseMimeType: "application/json" } })
+                });
+                const json = await res.json();
+                const data = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text);
+                if (data && data.matches) {
+                    container.innerHTML = data.matches.map(m => `
+                        <div class="glass-card p-5 rounded-[2rem] flex items-center justify-between border border-white/5">
+                            <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white">${m.code1}</div><p class="text-[8px] font-bold text-zinc-500 truncate mt-1 uppercase">${m.team1}</p></div>
+                            <div class="text-center"><span class="text-purple-500/40 italic text-[10px]">VS</span><div class="mt-1 bg-purple-500/10 px-2 py-0.5 rounded-full text-[8px] font-black text-purple-400 uppercase">@ ${m.time}</div></div>
+                            <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white">${m.code2}</div><p class="text-[8px] font-bold text-zinc-500 truncate mt-1 uppercase">${m.team2}</p></div>
+                        </div>`).join('');
+                }
+            } catch (e) { container.innerHTML = '<p class="text-zinc-600 text-xs text-center w-full italic">Searching live matches...</p>'; }
+        };
+
+        // --- AUTH INITIALIZATION (RULE 3) ---
+
+        const start = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) { console.error("Cloud Auth Fail", e); }
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                if (user) {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'results');
+                    onSnapshot(colRef, (snapshot) => {
+                        entries = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        renderAll();
+                    }, (err) => {
+                        console.error("Cloud Access Error", err);
+                        showToast("Access Locked: Contact Admin", true);
+                    });
+                }
+            });
+            fetchLiveFixtures();
+        };
+
+        // RUN
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            start();
+        });
     </script>
 </body>
 </html>
