@@ -99,8 +99,8 @@
                     </div>
                 </div>
                 <div id="live-fixtures-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-white">
-                    <div class="glass-card p-6 rounded-[2rem] h-32 flex items-center justify-center text-zinc-600 italic text-sm">
-                        Fetching live data...
+                    <div class="glass-card p-6 rounded-[2rem] h-32 flex items-center justify-center text-zinc-600 italic text-sm text-center">
+                        Scanning live matches...
                     </div>
                 </div>
             </section>
@@ -109,7 +109,7 @@
             <section>
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="text-2xl font-extrabold tracking-tight text-white italic">Recent Results</h2>
-                    <div id="count-badge" class="bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full text-[10px] font-black border border-purple-500/20 uppercase tracking-widest">Local Mode</div>
+                    <div id="count-badge" class="bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full text-[10px] font-black border border-purple-500/20 uppercase tracking-widest text-white">0 Records</div>
                 </div>
                 <div id="history-list" class="space-y-6 text-white"></div>
             </section>
@@ -216,11 +216,36 @@
 
                 <div class="space-y-4">
                     <label class="block text-[10px] font-black uppercase tracking-widest text-purple-400">3. Others Participated</label>
-                    <textarea id="admin-losers" rows="2" placeholder="Friend A, Friend B..." class="w-full bg-zinc-900 border border-white/5 p-4 rounded-3xl outline-none text-sm text-white resize-none"></textarea>
+                    <textarea id="admin-losers" rows="2" placeholder="Friend A, Friend B, Friend C..." class="w-full bg-zinc-900 border border-white/5 p-4 rounded-3xl outline-none text-sm text-white resize-none"></textarea>
                 </div>
 
-                <button id="admin-submit-btn" onclick="saveResults()" class="w-full bg-purple-600 py-5 rounded-3xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-purple-500 transition-all text-white">
-                    Update Local Result
+                <div class="pt-4 space-y-4">
+                    <button id="admin-submit-btn" onclick="saveResults()" class="w-full bg-purple-600 py-5 rounded-3xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-purple-500 transition-all text-white">
+                        Apply Changes to Session
+                    </button>
+                    
+                    <button onclick="exportCodeForGit()" class="w-full bg-zinc-800 border border-white/10 py-4 rounded-3xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-zinc-700 transition-all text-zinc-300 flex items-center justify-center gap-2">
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                        Generate Updated Code for Git
+                    </button>
+                    <p class="text-[9px] text-zinc-600 text-center italic">After making changes, click above to get the new code for your repository.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CODE EXPORT MODAL -->
+    <div id="export-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="bg-zinc-950 w-full max-w-2xl rounded-[3rem] border border-white/5 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <header class="p-6 border-b border-white/5 flex justify-between items-center text-white">
+                <h3 class="text-lg font-black uppercase tracking-tight italic">Updated Repository Code</h3>
+                <button onclick="closeExport()" class="p-2 rounded-full hover:bg-white/5"><i data-lucide="x"></i></button>
+            </header>
+            <div class="p-6 overflow-y-auto no-scrollbar space-y-4">
+                <p class="text-xs text-zinc-400">Copy the code below and paste it into your <code class="bg-zinc-800 px-1 py-0.5 rounded text-zinc-300">index.html</code> file on GitHub to save these changes for everyone.</p>
+                <textarea id="code-output" class="w-full h-96 bg-black border border-white/10 rounded-2xl p-4 text-[10px] font-mono text-emerald-500 outline-none focus:border-purple-500"></textarea>
+                <button onclick="copyGeneratedCode()" class="w-full bg-white text-black py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-zinc-200 transition-all">
+                    Copy Code to Clipboard
                 </button>
             </div>
         </div>
@@ -233,6 +258,7 @@
 
     <script>
         // --- PERMANENT DATA (EDIT THIS LIST TO UPDATE FOR EVERYONE) ---
+        // CHANGES ARE SAVED HERE AUTOMATICALLY WHEN YOU GENERATE CODE
         const permanentEntries = [
             {
                 id: "1712854800000",
@@ -248,7 +274,7 @@
         ];
 
         // --- SESSION STATE ---
-        let sessionEntries = JSON.parse(localStorage.getItem('d11_session_data')) || [];
+        let currentEntries = [...permanentEntries];
         let editingId = null;
 
         // --- CORE FUNCTIONS ---
@@ -310,23 +336,21 @@
             };
 
             if (editingId) {
-                const idx = sessionEntries.findIndex(e => e.id === editingId);
-                if (idx !== -1) sessionEntries[idx] = data;
+                const idx = currentEntries.findIndex(e => e.id === editingId);
+                if (idx !== -1) currentEntries[idx] = data;
             } else {
-                sessionEntries.unshift(data);
+                currentEntries.unshift(data);
             }
             
-            localStorage.setItem('d11_session_data', JSON.stringify(sessionEntries));
             renderAll();
             closeAdmin();
-            showToast("Saved Locally!");
+            showToast("Changes Applied!");
         }
 
         function editEntry(id) {
-            const nameCheck = prompt("Who is trying to update this?");
+            const nameCheck = prompt("Security Check: Admin Name?");
             if (nameCheck === "Rishabh") {
-                const allEntries = [...sessionEntries, ...permanentEntries];
-                const entry = allEntries.find(x => x.id === id);
+                const entry = currentEntries.find(x => x.id === id);
                 if (entry) openAdmin(entry);
             } else if (nameCheck !== null) {
                 alert("Only Rishabh can make the changes");
@@ -334,11 +358,10 @@
         }
 
         function deleteEntry(id) {
-            const nameCheck = prompt("Who is trying to delete this?");
+            const nameCheck = prompt("Security Check: Admin Name?");
             if (nameCheck === "Rishabh") {
-                if (confirm("Delete from your view? (Permanent entries will return on refresh unless removed from code)")) {
-                    sessionEntries = sessionEntries.filter(e => e.id !== id);
-                    localStorage.setItem('d11_session_data', JSON.stringify(sessionEntries));
+                if (confirm("Delete from current view?")) {
+                    currentEntries = currentEntries.filter(e => e.id !== id);
                     renderAll();
                     showToast("Record Removed", true);
                 }
@@ -357,9 +380,42 @@
         function showToast(m, e=false) {
             const t = document.getElementById('toast');
             document.getElementById('toast-msg').innerText = m;
-            t.className = `fixed bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 rounded-full bg-zinc-900 border border-purple-500/30 shadow-2xl z-[100] text-white font-black italic uppercase text-xs tracking-widest ${e?'border-red-500/50 text-red-400':''}`;
             t.classList.remove('hidden');
             setTimeout(() => t.classList.add('hidden'), 2000);
+        }
+
+        // --- CODE EXPORT LOGIC ---
+
+        function exportCodeForGit() {
+            const fullHtml = document.documentElement.outerHTML;
+            // Stringify the current entries for inclusion
+            const entriesString = JSON.stringify(currentEntries, null, 12);
+            
+            // Reconstruct the file content logic
+            // We find the permanentEntries block and replace it
+            const startMarker = "const permanentEntries = [";
+            const endMarker = "];";
+            
+            const startIndex = fullHtml.indexOf(startMarker);
+            const contentAfterStart = fullHtml.substring(startIndex);
+            const endIndex = contentAfterStart.indexOf(endMarker) + startIndex + endMarker.length;
+            
+            const updatedBlock = `const permanentEntries = ${JSON.stringify(currentEntries, null, 8)};`;
+            const finalCode = "<!DOCTYPE html>\n" + fullHtml.substring(0, startIndex) + updatedBlock + fullHtml.substring(endIndex);
+            
+            document.getElementById('code-output').value = finalCode;
+            document.getElementById('export-modal').classList.remove('hidden');
+        }
+
+        function closeExport() {
+            document.getElementById('export-modal').classList.add('hidden');
+        }
+
+        function copyGeneratedCode() {
+            const textArea = document.getElementById('code-output');
+            textArea.select();
+            document.execCommand('copy');
+            showToast("Code Copied!");
         }
 
         // --- RENDER ENGINE ---
@@ -373,9 +429,7 @@
 
         function renderAll() {
             const container = document.getElementById('history-list');
-            // Combine hardcoded and session entries
-            const allEntries = [...sessionEntries, ...permanentEntries];
-            const sorted = allEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const sorted = [...currentEntries].sort((a, b) => new Date(b.date) - new Date(a.date));
             
             if (sorted.length === 0) {
                 container.innerHTML = '<p class="text-zinc-600 text-center py-10 italic">No records found.</p>';
@@ -383,8 +437,8 @@
                 container.innerHTML = sorted.map(e => `
                 <div class="glass-card rounded-[2.5rem] overflow-hidden transition-all group border border-white/5">
                     <div class="flex flex-col sm:flex-row">
-                        <div class="bg-zinc-900 sm:w-28 p-6 flex flex-row sm:flex-col items-center justify-center gap-2 border-r border-white/5">
-                            <span class="text-[9px] font-black uppercase text-zinc-500">${new Date(e.date).toLocaleDateString('en-US',{month:'short'})}</span>
+                        <div class="bg-zinc-900 sm:w-28 p-6 flex flex-row sm:flex-col items-center justify-center gap-2 border-r border-white/5 text-center">
+                            <span class="text-[9px] font-black uppercase tracking-tighter text-zinc-500">${new Date(e.date).toLocaleDateString('en-US',{month:'short'})}</span>
                             <span class="text-3xl font-black text-white leading-none">${new Date(e.date).getDate()}</span>
                         </div>
                         <div class="flex-1 p-6">
@@ -411,9 +465,8 @@
                 </div>`).join('');
             }
 
-            // Calculations
             const stats = {};
-            allEntries.forEach(e => {
+            currentEntries.forEach(e => {
                 [...e.winners, ...e.losers.map(n => ({name:n,rank:4,prize:0}))].forEach(p => {
                     if(!p.name) return;
                     if(!stats[p.name]) stats[p.name] = { name: p.name, wins: 0, cash: 0, games: 0, score: 0 };
@@ -446,19 +499,24 @@
                     <td class="px-4 sm:px-6 py-5 text-right font-mono font-black text-white">$${u.cash.toLocaleString()}</td>
                 </tr>`).join('');
 
-            document.getElementById('count-badge').innerText = `${allEntries.length} RECORDS`;
+            document.getElementById('count-badge').innerText = `${currentEntries.length} ACTIVE RECORDS`;
             lucide.createIcons();
         }
 
         // --- STARTUP ---
         window.addEventListener('load', () => {
             renderAll();
-            // Mock dynamic match load for today
+            // Mock dynamic match load
             document.getElementById('live-fixtures-container').innerHTML = `
                 <div class="glass-card p-5 rounded-[2rem] flex items-center justify-between border border-white/5">
-                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white">MI</div><p class="text-[8px] mt-1 uppercase">Mumbai Indians</p></div>
+                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white uppercase italic">PBKS</div><p class="text-[8px] mt-1">Punjab Kings</p></div>
+                    <div class="text-center"><span class="text-purple-500/40 italic text-[10px]">VS</span><div class="mt-1 bg-purple-500/10 px-2 py-0.5 rounded-full text-[8px] font-black text-purple-400 uppercase tracking-widest italic">LIVE @ 3:30</div></div>
+                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white uppercase italic">SRH</div><p class="text-[8px] mt-1">S. Hyderabad</p></div>
+                </div>
+                <div class="glass-card p-5 rounded-[2rem] flex items-center justify-between border border-white/5">
+                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white uppercase italic">CSK</div><p class="text-[8px] mt-1">C. Super Kings</p></div>
                     <div class="text-center"><span class="text-purple-500/40 italic text-[10px]">VS</span><div class="mt-1 bg-purple-500/10 px-2 py-0.5 rounded-full text-[8px] font-black text-purple-400 uppercase tracking-widest italic">LIVE @ 7:30</div></div>
-                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white">CSK</div><p class="text-[8px] mt-1 uppercase">Chennai Kings</p></div>
+                    <div class="text-center w-14"><div class="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center font-black text-xs text-white uppercase italic">DC</div><p class="text-[8px] mt-1">Delhi Capitals</p></div>
                 </div>
             `;
             lucide.createIcons();
